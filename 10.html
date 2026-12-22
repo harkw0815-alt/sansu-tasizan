@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>算数プリントメーカー｜10のまとまり〜繰り上がりの足し算</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 子供が見やすい丸ゴシック (Zen Maru Gothic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* 基本フォント設定 */
+    body {
+      font-family: 'Inter', 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+
+    /* プリント内のフォントは子供に読みやすい丸ゴシックを優先 */
+    .worksheet-font {
+      font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'BIZ UDPGothic', 'Yu Gothic', sans-serif;
+    }
+
+    /* A4用紙プレビューのスタイル（画面表示用） */
+    .a4-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 210mm;
+      min-height: 280mm;
+      margin: 0 auto;
+      padding: 12mm 14mm;
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+      border-radius: 8px;
+      position: relative;
+      box-sizing: border-box;
+    }
+
+    /* スマホ表示時の余白調整 */
+    @media (max-width: 640px) {
+      .a4-sheet {
+        padding: 16px 14px;
+        min-height: auto;
+      }
+    }
+
+    /* 書き込み用の四角ボックス */
+    .ans-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      background-color: #ffffff;
+      vertical-align: middle;
+    }
+
+    /* さくらんぼ計算の丸ボックス */
+    .cherry-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 1.8px solid #475569;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    /* 解答表示時の文字色 */
+    .answer-text {
+      color: #e11d48;
+      font-weight: 700;
+    }
+
+    /* 10のまとまりブロック図（2行5列のテンフレーム） */
+    .ten-frame {
+      display: grid;
+      grid-template-columns: repeat(5, 16px);
+      grid-template-rows: repeat(2, 16px);
+      gap: 2px;
+      padding: 3px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 4px;
+      background: #f8fafc;
+    }
+    .ten-frame-cell {
+      width: 16px;
+      height: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+    .ten-frame-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: #334155;
+    }
+    .ten-frame-dot-empty {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      border: 1.5px dashed #94a3b8;
+    }
+
+    /* 印刷専用スタイル（A4縦に美しく収める） */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+      }
+
+      .a4-sheet {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 270mm !important;
+        margin: 0 !important;
+        padding: 2mm 4mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: auto;
+      }
+
+      .page-break {
+        page-break-before: always;
+        break-before: page;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- トップナビゲーション（印刷時は非表示） -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          10
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">算数プリントメーカー</h1>
+          <p class="text-xs text-slate-500">10のまとまり 〜 繰り上がりのある足し算</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnRegenerateTop" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span>問題をつくり直す</span>
+        </button>
+
+        <button id="btnPrint" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          <span>印刷する（A4）</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex flex-col lg:flex-row gap-6 print-container">
+
+    <!-- 左側：設定パネル（印刷時は非表示） -->
+    <aside class="no-print w-full lg:w-80 xl:w-96 shrink-0 space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-5">
+
+        <!-- ステップ選択 -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            1. 学習ステップをえらぶ
+          </label>
+          <div id="stepList" class="space-y-1.5">
+            <!-- JSで生成 -->
+          </div>
+        </div>
+
+        <hr class="border-slate-100">
+
+        <!-- 問題数・条件設定 -->
+        <div class="space-y-4">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            2. 問題の設定
+          </label>
+
+          <!-- 問題数 -->
+          <div>
+            <span class="block text-sm font-semibold text-slate-700 mb-1.5">問題数（1枚あたり）</span>
+            <div class="grid grid-cols-4 gap-1.5" id="countButtons">
+              <button type="button" data-count="10" class="count-btn py-2 rounded-xl text-sm font-bold border transition cursor-pointer">10問</button>
+              <button type="button" data-count="12" class="count-btn py-2 rounded-xl text-sm font-bold border transition cursor-pointer">12問</button>
+              <button type="button" data-count="16" class="count-btn py-2 rounded-xl text-sm font-bold border transition cursor-pointer">16問</button>
+              <button type="button" data-count="20" class="count-btn py-2 rounded-xl text-sm font-bold border transition cursor-pointer">20問</button>
+            </div>
+            <p id="countHint" class="text-xs text-slate-500 mt-1.5 hidden">
+              ※ さくらんぼ計算は書き込みスペース確保のため 10〜12問がおすすめです。
+            </p>
+          </div>
+
+          <!-- ステップ1・2専用オプション：10のブロック図ヒント -->
+          <div id="optTenFrameWrap" class="hidden bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="optTenFrame" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+              <div>
+                <span class="block text-sm font-semibold text-slate-700">10のブロック図（ヒント）をつける</span>
+                <span class="block text-xs text-slate-500">視覚的に「あと いくつで10」が分かりやすくなります</span>
+              </div>
+            </label>
+          </div>
+
+          <!-- ステップ1専用オプション：空欄の位置 -->
+          <div id="optBlankPosWrap" class="hidden">
+            <span class="block text-sm font-semibold text-slate-700 mb-1.5">□（空欄）の位置</span>
+            <select id="optBlankPos" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="right">うしろ固定（例：7 + □ = 10）</option>
+              <option value="mixed">まえ・うしろランダム（例：□ + 3 = 10）</option>
+            </select>
+          </div>
+
+          <!-- ステップ4・5専用オプション：出題パターン -->
+          <div id="optCarryPatternWrap" class="hidden space-y-3">
+            <div>
+              <span class="block text-sm font-semibold text-slate-700 mb-1.5">数の組み合わせ</span>
+              <select id="optCarryPattern" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">すべてランダム（9+2 〜 2+9）</option>
+                <option value="firstLarger">まえの数が大きい（9+4, 8+5 など）</option>
+                <option value="secondLarger">うしろの数が大きい（3+9, 4+8 など）</option>
+                <option value="nineEight">9や8の足し算に集中（まずはここから）</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ステップ4専用オプション：さくらんぼガイド -->
+          <div id="optCherryWrap" class="hidden bg-amber-50/70 rounded-xl p-3 border border-amber-200/80 space-y-2.5">
+            <div>
+              <span class="block text-sm font-semibold text-amber-900 mb-1">さくらんぼの分け方</span>
+              <select id="optCherrySplit" class="w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="second">うしろの数を分ける（教科書標準）</option>
+                <option value="smaller">小さい方の数を分ける</option>
+              </select>
+            </div>
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input id="optCherryHint" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
+              <span class="text-xs text-amber-900">10をつくる線（ガイド）を薄く表示する</span>
+            </label>
+          </div>
+        </div>
+
+        <hr class="border-slate-100">
+
+        <!-- プリント表示設定 -->
+        <div class="space-y-3">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            3. プリントの見た目・解答
+          </label>
+
+          <div>
+            <span class="block text-xs font-semibold text-slate-600 mb-1">プリントのタイトル</span>
+            <input id="inputTitle" type="text"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="タイトルを入力">
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="optShowHeaderMeta" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+              <span class="text-sm text-slate-700">なまえ・ひづけ・タイム欄を表示</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="optShowAnswers" type="checkbox" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
+              <span class="text-sm text-slate-700">画面プレビューに答えを表示する</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="optPrintAnswerSheet" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+              <span class="text-sm text-slate-700">印刷時に「こたえ」用紙も2ページ目に付ける</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 再生成ボタン -->
+        <button id="btnRegenerate" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span>あたらしい問題をつくる</span>
+        </button>
+
+      </div>
+
+      <!-- 使い方メモ -->
+      <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 text-xs text-indigo-900 space-y-1.5 leading-relaxed">
+        <p class="font-bold flex items-center gap-1.5">
+          <span>💡</span> 印刷のコツ
+        </p>
+        <p>「印刷する（A4）」を押すと、左の設定パネルは消えてプリント部分だけがA4縦サイズに整列して印刷されます。PDF保存も可能です。</p>
+      </div>
+    </aside>
+
+    <!-- 右側：A4プリントプレビュー領域 -->
+    <main class="flex-1 min-w-0 space-y-6">
+      <!-- 問題用紙 -->
+      <section id="worksheetMain" class="a4-sheet worksheet-font" aria-label="算数プリント 問題用紙">
+        <!-- JSで描画 -->
+      </section>
+
+      <!-- 解答用紙（オプションONの時のみ表示・印刷） -->
+      <section id="worksheetAnswer" class="a4-sheet worksheet-font page-break hidden" aria-label="算数プリント 解答用紙">
+        <!-- JSで描画 -->
+      </section>
+    </main>
+
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 bg-slate-800 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    新しい問題を作成しました
+  </div>
+
+  <script>
+    /**
+     * 算数プリントメーカー メインスクリプト
+     * ステップ1（10の合成）〜ステップ6（まとめ）までを体系的に生成します。
+     */
+
+    // 学習ステップ定義
+    const STEPS = [
+      {
+        id: 'make10',
+        badge: 'STEP 1',
+        name: '10のまとまり（合成）',
+        desc: '7 + □ = 10 のように 10をつくる',
+        defaultTitle: '10を つくろう！',
+        instruction: '10になるように、□ に あてはまる かずを かきましょう。',
+        defaultCount: 16
+      },
+      {
+        id: 'split10',
+        badge: 'STEP 2',
+        name: '10のぶんかい（さくらんぼ）',
+        desc: '10は いくつと いくつ？',
+        defaultTitle: '10は いくつと いくつ？',
+        instruction: '10を 2つに わけました。○ に あてはまる かずを かきましょう。',
+        defaultCount: 12
+      },
+      {
+        id: 'tenPlus',
+        badge: 'STEP 3',
+        name: '10と いくつ（10 + 1けた）',
+        desc: '10 + 4 = 14 の橋渡し練習',
+        defaultTitle: '10と いくつの たしざん',
+        instruction: 'けいさんを して、□ に こたえを かきましょう。',
+        defaultCount: 20
+      },
+      {
+        id: 'cherryCarry',
+        badge: 'STEP 4',
+        name: 'さくらんぼ計算（繰り上がり）',
+        desc: '10のまとまりを作って足すガイド付き',
+        defaultTitle: 'さくらんぼ けいさん（くりあがり）',
+        instruction: '10の まとまりを つくって けいさん しましょう。',
+        defaultCount: 10
+      },
+      {
+        id: 'carryAdd',
+        badge: 'STEP 5',
+        name: '繰り上がりのある足し算',
+        desc: '8 + 5 = □（ガイドなし・本番）',
+        defaultTitle: 'くりあがりの ある たしざん',
+        instruction: 'けいさんを して、□ に こたえを かきましょう。',
+        defaultCount: 20
+      },
+      {
+        id: 'mixed',
+        badge: 'STEP 6',
+        name: 'まとめミックス',
+        desc: '10のまとまり＋10といくつ＋繰り上がり',
+        defaultTitle: 'たしざん まとめプリント',
+        instruction: '□ に あてはまる かずを かきましょう。',
+        defaultCount: 20
+      }
+    ];
+
+    // アプリの状態管理
+    const state = {
+      stepId: 'make10',
+      count: 16,
+      customTitle: '',
+      showTenFrame: true,
+      blankPos: 'right',          // 'right' | 'mixed'
+      carryPattern: 'all',        // 'all' | 'firstLarger' | 'secondLarger' | 'nineEight'
+      cherrySplit: 'second',      // 'second' | 'smaller'
+      cherryHint: true,
+      showHeaderMeta: true,
+      showAnswers: false,
+      printAnswerSheet: false,
+      problems: []
+    };
+
+    // DOM要素の参照
+    const el = {
+      stepList: document.getElementById('stepList'),
+      countButtons: document.querySelectorAll('.count-btn'),
+      countHint: document.getElementById('countHint'),
+      optTenFrameWrap: document.getElementById('optTenFrameWrap'),
+      optTenFrame: document.getElementById('optTenFrame'),
+      optBlankPosWrap: document.getElementById('optBlankPosWrap'),
+      optBlankPos: document.getElementById('optBlankPos'),
+      optCarryPatternWrap: document.getElementById('optCarryPatternWrap'),
+      optCarryPattern: document.getElementById('optCarryPattern'),
+      optCherryWrap: document.getElementById('optCherryWrap'),
+      optCherrySplit: document.getElementById('optCherrySplit'),
+      optCherryHint: document.getElementById('optCherryHint'),
+      inputTitle: document.getElementById('inputTitle'),
+      optShowHeaderMeta: document.getElementById('optShowHeaderMeta'),
+      optShowAnswers: document.getElementById('optShowAnswers'),
+      optPrintAnswerSheet: document.getElementById('optPrintAnswerSheet'),
+      btnRegenerate: document.getElementById('btnRegenerate'),
+      btnRegenerateTop: document.getElementById('btnRegenerateTop'),
+      btnPrint: document.getElementById('btnPrint'),
+      worksheetMain: document.getElementById('worksheetMain'),
+      worksheetAnswer: document.getElementById('worksheetAnswer'),
+      toast: document.getElementById('toast')
+    };
+
+    /**
+     * 配列をシャッフルする（Fisher-Yatesアルゴリズム）
+     */
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /**
+     * 候補プールから指定個数の問題を選ぶ（極力重複を避け、連続同一問題を防ぐ）
+     */
+    function pickFromPool(pool, count) {
+      const result = [];
+      let bag = shuffle(pool);
+
+      for (let i = 0; i < count; i++) {
+        if (bag.length === 0) {
+          bag = shuffle(pool);
+          // 直前の問題と同じものが先頭に来たら後ろと入れ替える
+          if (result.length > 0 && bag.length > 1 && bag[0].key === result[result.length - 1].key) {
+            [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+          }
+        }
+        result.push({ ...bag.shift() });
+      }
+      return result;
+    }
+
+    /**
+     * 繰り上がり足し算の候補ペアを生成（a + b > 10, 1 <= a,b <= 9）
+     */
+    function getCarryPool(pattern) {
+      const pool = [];
+      for (let a = 2; a <= 9; a++) {
+        for (let b = 2; b <= 9; b++) {
+          if (a + b <= 10) continue;
+
+          if (pattern === 'firstLarger' && a < b) continue;
+          if (pattern === 'secondLarger' && a >= b) continue;
+          if (pattern === 'nineEight' && !(a === 9 || a === 8)) continue;
+
+          pool.push({
+            key: `${a}+${b}`,
+            a,
+            b,
+            sum: a + b
+          });
+        }
+      }
+      return pool;
+    }
+
+    /**
+     * 現在の設定に基づいて問題リストを生成する
+     */
+    function generateProblems() {
+      const { stepId, count, blankPos, carryPattern, cherrySplit } = state;
+
+      if (stepId === 'make10') {
+        const pool = [];
+        for (let a = 1; a <= 9; a++) {
+          const b = 10 - a;
+          pool.push({
+            key: `m10-${a}`,
+            type: 'make10',
+            a,
+            b,
+            blankSide: blankPos === 'right' ? 'right' : (Math.random() < 0.5 ? 'right' : 'left')
+          });
+        }
+        const picked = pickFromPool(pool, count);
+        // ランダム位置の場合はピックアップ後に改めて左右をランダム化
+        if (blankPos === 'mixed') {
+          picked.forEach(p => {
+            p.blankSide = Math.random() < 0.5 ? 'right' : 'left';
+          });
+        }
+        state.problems = picked;
+      }
+      else if (stepId === 'split10') {
+        const pool = [];
+        for (let a = 1; a <= 9; a++) {
+          pool.push({
+            key: `s10-${a}`,
+            type: 'split10',
+            given: a,
+            answer: 10 - a,
+            blankSide: Math.random() < 0.5 ? 'right' : 'left'
+          });
+        }
+        state.problems = pickFromPool(pool, count);
+      }
+      else if (stepId === 'tenPlus') {
+        const pool = [];
+        for (let a = 1; a <= 9; a++) {
+          pool.push({
+            key: `tp-10+${a}`,
+            type: 'tenPlus',
+            left: 10,
+            right: a,
+            answer: 10 + a
+          });
+        }
+        state.problems = pickFromPool(pool, count);
+      }
+      else if (stepId === 'cherryCarry') {
+        const rawPool = getCarryPool(carryPattern);
+        const picked = pickFromPool(rawPool, count);
+        state.problems = picked.map(p => {
+          // どちらの数をさくらんぼで分けるか決定
+          const splitTarget = (cherrySplit === 'smaller' && p.a < p.b) ? 'first' : 'second';
+          let partToMake10, partRemain;
+          if (splitTarget === 'second') {
+            partToMake10 = 10 - p.a;
+            partRemain = p.b - partToMake10;
+          } else {
+            partToMake10 = 10 - p.b;
+            partRemain = p.a - partToMake10;
+          }
+          return {
+            type: 'cherryCarry',
+            a: p.a,
+            b: p.b,
+            sum: p.sum,
+            splitTarget,
+            partToMake10,
+            partRemain
+          };
+        });
+      }
+      else if (stepId === 'carryAdd') {
+        const rawPool = getCarryPool(carryPattern);
+        const picked = pickFromPool(rawPool, count);
+        state.problems = picked.map(p => ({
+          type: 'carryAdd',
+          a: p.a,
+          b: p.b,
+          sum: p.sum
+        }));
+      }
+      else if (stepId === 'mixed') {
+        // ミックス：10の合成(約30%) + 10といくつ(約20%) + 繰り上がり足し算(約50%)
+        const nMake10 = Math.max(2, Math.round(count * 0.3));
+        const nTenPlus = Math.max(2, Math.round(count * 0.2));
+        const nCarry = Math.max(2, count - nMake10 - nTenPlus);
+
+        const make10Pool = Array.from({ length: 9 }, (_, i) => ({
+          key: `m-${i + 1}`,
+          type: 'make10',
+          a: i + 1,
+          b: 9 - i,
+          blankSide: 'right'
+        }));
+        const tenPlusPool = Array.from({ length: 9 }, (_, i) => ({
+          key: `t-${i + 1}`,
+          type: 'tenPlus',
+          left: 10,
+          right: i + 1,
+          answer: 11 + i
+        }));
+        const carryPool = getCarryPool('all').map(p => ({
+          key: `c-${p.a}+${p.b}`,
+          type: 'carryAdd',
+          a: p.a,
+          b: p.b,
+          sum: p.sum
+        }));
+
+        const combined = [
+          ...pickFromPool(make10Pool, nMake10),
+          ...pickFromPool(tenPlusPool, nTenPlus),
+          ...pickFromPool(carryPool, nCarry)
+        ];
+        state.problems = shuffle(combined);
+      }
+    }
+
+    /**
+     * 10のブロック図（テンフレーム）HTMLを生成
+     */
+    function renderTenFrameHTML(filledCount, showEmptyHints = true) {
+      let cells = '';
+      for (let i = 0; i < 10; i++) {
+        if (i < filledCount) {
+          cells += `<div class="ten-frame-cell"><div class="ten-frame-dot"></div></div>`;
+        } else {
+          cells += `<div class="ten-frame-cell">${showEmptyHints ? '<div class="ten-frame-dot-empty"></div>' : ''}</div>`;
+        }
+      }
+      return `<div class="ten-frame" aria-hidden="true">${cells}</div>`;
+    }
+
+    /**
+     * 1問分のHTMLを生成
+     */
+    function renderProblemHTML(prob, index, showAns) {
+      const numLabel = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold shrink-0 mr-2">(${index + 1})</span>`;
+
+      // STEP 1: 10の合成
+      if (prob.type === 'make10') {
+        const showFrame = state.stepId === 'make10' && state.showTenFrame;
+        const boxW = 'w-11 h-11 text-2xl';
+        const leftPart = prob.blankSide === 'left'
+          ? `<span class="ans-box ${boxW}">${showAns ? `<span class="answer-text">${prob.a}</span>` : ''}</span>`
+          : `<span class="inline-block w-8 text-center">${prob.a}</span>`;
+        const rightPart = prob.blankSide === 'right'
+          ? `<span class="ans-box ${boxW}">${showAns ? `<span class="answer-text">${prob.b}</span>` : ''}</span>`
+          : `<span class="inline-block w-8 text-center">${prob.b}</span>`;
+
+        const filled = prob.blankSide === 'right' ? prob.a : prob.b;
+
+        return `
+          <div class="flex items-center justify-between gap-2 py-1">
+            <div class="flex items-center">
+              ${numLabel}
+              <div class="flex items-center gap-1.5 text-2xl font-bold text-slate-800 tracking-wide">
+                ${leftPart}
+                <span class="text-slate-500">+</span>
+                ${rightPart}
+                <span class="text-slate-500">=</span>
+                <span class="inline-block w-9 text-center">10</span>
+              </div>
+            </div>
+            ${showFrame ? renderTenFrameHTML(filled, true) : ''}
+          </div>
+        `;
+      }
+
+      // STEP 2: 10の分解（さくらんぼ型）
+      if (prob.type === 'split10') {
+        const showFrame = state.showTenFrame;
+        const leftCircle = prob.blankSide === 'left'
+          ? `<div class="cherry-circle">${showAns ? `<span class="answer-text">${prob.answer}</span>` : ''}</div>`
+          : `<div class="cherry-circle bg-slate-50 text-slate-800">${prob.given}</div>`;
+        const rightCircle = prob.blankSide === 'right'
+          ? `<div class="cherry-circle">${showAns ? `<span class="answer-text">${prob.answer}</span>` : ''}</div>`
+          : `<div class="cherry-circle bg-slate-50 text-slate-800">${prob.given}</div>`;
+
+        return `
+          <div class="flex items-center justify-between gap-3 py-1">
+            <div class="flex items-start">
+              <div class="mt-1">${numLabel}</div>
+              <div class="flex flex-col items-center ml-2">
+                <div class="w-11 h-9 rounded-lg border-2 border-slate-700 flex items-center justify-center text-xl font-bold text-slate-800 bg-white">
+                  10
+                </div>
+                <svg width="88" height="22" viewBox="0 0 88 22" class="text-slate-500">
+                  <line x1="44" y1="0" x2="20" y2="20" stroke="currentColor" stroke-width="1.8"/>
+                  <line x1="44" y1="0" x2="68" y2="20" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                <div class="flex items-center gap-4">
+                  ${leftCircle}
+                  ${rightCircle}
+                </div>
+              </div>
+            </div>
+            ${showFrame ? `<div class="mt-2">${renderTenFrameHTML(prob.given, true)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      // STEP 3: 10といくつ
+      if (prob.type === 'tenPlus') {
+        return `
+          <div class="flex items-center py-1">
+            ${numLabel}
+            <div class="flex items-center gap-1.5 text-2xl font-bold text-slate-800">
+              <span class="inline-block w-9 text-center">10</span>
+              <span class="text-slate-500">+</span>
+              <span class="inline-block w-7 text-center">${prob.right}</span>
+              <span class="text-slate-500">=</span>
+              <span class="ans-box w-12 h-11 text-2xl">${showAns ? `<span class="answer-text">${prob.answer}</span>` : ''}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // STEP 4: さくらんぼ計算（繰り上がりガイド付き）
+      if (prob.type === 'cherryCarry') {
+        const isSplitSecond = prob.splitTarget === 'second';
+
+        // 左の丸・右の丸に入る答え
+        // 後ろの数を分ける場合：左の丸が「10をつくる数」、右の丸が「のこりの数」
+        // 前の数を分ける場合：右の丸が「10をつくる数（後ろの数と合体しやすいように）」、左の丸が「のこりの数」
+        const leftCherryAns = isSplitSecond ? prob.partToMake10 : prob.partRemain;
+        const rightCherryAns = isSplitSecond ? prob.partRemain : prob.partToMake10;
+
+        // 10をつくるガイド線（オプション）
+        const guideSvg = state.cherryHint
+          ? (isSplitSecond
+              ? `<svg width="96" height="18" viewBox="0 0 96 18" class="absolute -bottom-4 left-2 text-slate-400 pointer-events-none">
+                   <path d="M 12 0 Q 34 16 62 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 2"/>
+                 </svg>`
+              : `<svg width="96" height="18" viewBox="0 0 96 18" class="absolute -bottom-4 left-8 text-slate-400 pointer-events-none">
+                   <path d="M 18 12 Q 48 16 74 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 2"/>
+                 </svg>`)
+          : '';
+
+        const cherryDiagram = `
+          <div class="flex flex-col items-center -mt-1">
+            <svg width="78" height="20" viewBox="0 0 78 20" class="text-slate-500">
+              <line x1="39" y1="0" x2="17" y2="18" stroke="currentColor" stroke-width="1.7"/>
+              <line x1="39" y1="0" x2="61" y2="18" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+            <div class="flex items-center gap-2.5">
+              <div class="cherry-circle">${showAns ? `<span class="answer-text">${leftCherryAns}</span>` : ''}</div>
+              <div class="cherry-circle">${showAns ? `<span class="answer-text">${rightCherryAns}</span>` : ''}</div>
+            </div>
+          </div>
+        `;
+
+        return `
+          <div class="flex items-start py-1.5">
+            <div class="mt-2">${numLabel}</div>
+            <div class="relative flex items-start gap-1.5 text-2xl font-bold text-slate-800">
+              <!-- 1つ目の数 -->
+              <div class="flex flex-col items-center">
+                <span class="inline-flex items-center justify-center w-9 h-10">${prob.a}</span>
+                ${!isSplitSecond ? cherryDiagram : ''}
+              </div>
+
+              <span class="text-slate-500 h-10 inline-flex items-center">+</span>
+
+              <!-- 2つ目の数 -->
+              <div class="flex flex-col items-center">
+                <span class="inline-flex items-center justify-center w-9 h-10">${prob.b}</span>
+                ${isSplitSecond ? cherryDiagram : ''}
+              </div>
+
+              <span class="text-slate-500 h-10 inline-flex items-center">=</span>
+
+              <!-- 答えボックス -->
+              <span class="ans-box w-12 h-11 text-2xl">${showAns ? `<span class="answer-text">${prob.sum}</span>` : ''}</span>
+
+              ${guideSvg}
+            </div>
+          </div>
+        `;
+      }
+
+      // STEP 5: 繰り上がりのある足し算（標準）
+      return `
+        <div class="flex items-center py-1">
+          ${numLabel}
+          <div class="flex items-center gap-1.5 text-2xl font-bold text-slate-800">
+            <span class="inline-block w-7 text-center">${prob.a}</span>
+            <span class="text-slate-500">+</span>
+            <span class="inline-block w-7 text-center">${prob.b}</span>
+            <span class="text-slate-500">=</span>
+            <span class="ans-box w-12 h-11 text-2xl">${showAns ? `<span class="answer-text">${prob.sum}</span>` : ''}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * プリント1ページ分（問題用紙 または 解答用紙）のHTMLを構築
+     */
+    function buildSheetHTML(isAnswerSheet) {
+      const step = STEPS.find(s => s.id === state.stepId);
+      const title = (state.customTitle.trim() || step.defaultTitle) + (isAnswerSheet ? '【こたえ】' : '');
+      const showAns = isAnswerSheet ? true : state.showAnswers;
+
+      // 問題数と種類に応じて行間を最適化（A4に綺麗に収める）
+      let rowGapClass = 'gap-y-5';
+      if (state.stepId === 'cherryCarry') {
+        rowGapClass = state.count <= 10 ? 'gap-y-8' : (state.count <= 12 ? 'gap-y-6' : 'gap-y-4');
+      } else if (state.stepId === 'split10') {
+        rowGapClass = state.count <= 10 ? 'gap-y-7' : (state.count <= 12 ? 'gap-y-5' : 'gap-y-3');
+      } else {
+        rowGapClass = state.count <= 10 ? 'gap-y-9' : (state.count <= 12 ? 'gap-y-7' : (state.count <= 16 ? 'gap-y-5' : 'gap-y-3.5'));
+      }
+
+      // ヘッダーメタ情報（日付・名前・スコア）
+      const headerMetaHTML = state.showHeaderMeta ? `
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-700 border-b-2 border-slate-800 pb-3">
+          <div class="flex items-center gap-4">
+            <div class="flex items-end gap-1">
+              <span class="w-10 border-b border-slate-500 inline-block"></span><span>がつ</span>
+              <span class="w-10 border-b border-slate-500 inline-block"></span><span>にち</span>
+            </div>
+            <div class="flex items-end gap-1">
+              <span>タイム：</span>
+              <span class="w-10 border-b border-slate-500 inline-block"></span><span>ふん</span>
+              <span class="w-10 border-b border-slate-500 inline-block"></span><span>びょう</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex items-end gap-1.5">
+              <span>なまえ</span>
+              <span class="w-36 sm:w-44 border-b border-slate-600 inline-block"></span>
+            </div>
+            <div class="border-2 border-slate-700 rounded-lg px-2.5 py-1 text-center min-w-[68px]">
+              <span class="text-xs text-slate-500 block leading-none mb-0.5">てんすう</span>
+              <span class="text-sm font-bold">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ ${state.problems.length}</span>
+            </div>
+          </div>
+        </div>
+      ` : `<div class="mt-2 border-b-2 border-slate-800"></div>`;
+
+      // 問題グリッド（2列レイアウト）
+      const problemsHTML = state.problems
+        .map((p, i) => renderProblemHTML(p, i, showAns))
+        .join('');
+
+      return `
+        <div class="flex flex-col h-full">
+          <!-- プリント上部ヘッダー -->
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${isAnswerSheet ? 'bg-rose-100 text-rose-700 border border-rose-300' : 'bg-slate-800 text-white'}">
+                  ${isAnswerSheet ? 'こたえ' : step.badge}
+                </span>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-wide">
+                  ${escapeHTML(title)}
+                </h2>
+              </div>
+              <span class="text-xs text-slate-400 font-semibold">全 ${state.problems.length} もん</span>
+            </div>
+
+            ${headerMetaHTML}
+
+            <!-- 問題文の指示 -->
+            <p class="mt-3 mb-5 text-sm sm:text-base font-bold text-slate-700 flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-800 shrink-0"></span>
+              <span>${step.instruction}</span>
+            </p>
+          </div>
+
+          <!-- 問題グリッド -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 ${rowGapClass} px-1 flex-1 content-start">
+            ${problemsHTML}
+          </div>
+
+          <!-- プリント下部フッター -->
+          <div class="mt-8 pt-2 border-t border-dashed border-slate-300 flex items-center justify-between text-xs text-slate-400">
+            <span>算数プリントメーカー｜${step.name}</span>
+            <span>${isAnswerSheet ? 'まるつけ用 こたえ' : 'できたかな？ もういちど みなおしてみよう！'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * HTMLエスケープ（ユーザー入力タイトル用）
+     */
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    /**
+     * 画面全体を再描画する
+     */
+    function renderAll() {
+      // ステップ一覧ボタンの更新
+      el.stepList.innerHTML = STEPS.map(s => {
+        const active = s.id === state.stepId;
+        return `
+          <button type="button" data-step="${s.id}"
+            class="step-btn w-full text-left px-3 py-2.5 rounded-xl border transition cursor-pointer ${
+              active
+                ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500'
+                : 'bg-white border-slate-200 hover:bg-slate-50'
+            }">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                ${s.badge}
+              </span>
+            </div>
+            <div class="font-bold text-sm mt-1 ${active ? 'text-indigo-950' : 'text-slate-800'}">${s.name}</div>
+            <div class="text-xs ${active ? 'text-indigo-700' : 'text-slate-500'}">${s.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      // ステップボタンのクリックイベント再登録
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newStepId = btn.dataset.step;
+          if (newStepId === state.stepId) return;
+          state.stepId = newStepId;
+          const stepObj = STEPS.find(s => s.id === newStepId);
+          state.count = stepObj.defaultCount;
+          state.customTitle = '';
+          el.inputTitle.value = stepObj.defaultTitle;
+          generateProblems();
+          renderAll();
+        });
+      });
+
+      // 問題数ボタンの見た目更新
+      el.countButtons.forEach(btn => {
+        const c = Number(btn.dataset.count);
+        const active = c === state.count;
+        btn.className = `count-btn py-2 rounded-xl text-sm font-bold border transition cursor-pointer ${
+          active
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }`;
+      });
+
+      // ステップに応じたオプション表示切替
+      el.countHint.classList.toggle('hidden', state.stepId !== 'cherryCarry');
+      el.optTenFrameWrap.classList.toggle('hidden', !(state.stepId === 'make10' || state.stepId === 'split10'));
+      el.optBlankPosWrap.classList.toggle('hidden', state.stepId !== 'make10');
+      el.optCarryPatternWrap.classList.toggle('hidden', !(state.stepId === 'cherryCarry' || state.stepId === 'carryAdd'));
+      el.optCherryWrap.classList.toggle('hidden', state.stepId !== 'cherryCarry');
+
+      // プリント本体の描画
+      el.worksheetMain.innerHTML = buildSheetHTML(false);
+
+      // 解答用紙の表示・描画
+      if (state.printAnswerSheet) {
+        el.worksheetAnswer.classList.remove('hidden');
+        el.worksheetAnswer.innerHTML = buildSheetHTML(true);
+      } else {
+        el.worksheetAnswer.classList.add('hidden');
+        el.worksheetAnswer.innerHTML = '';
+      }
+    }
+
+    /**
+     * トースト通知を表示
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    /**
+     * イベントリスナー初期化
+     */
+    function initEvents() {
+      // 問題数ボタン
+      el.countButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.count = Number(btn.dataset.count);
+          generateProblems();
+          renderAll();
+        });
+      });
+
+      // 10のブロック図
+      el.optTenFrame.checked = state.showTenFrame;
+      el.optTenFrame.addEventListener('change', e => {
+        state.showTenFrame = e.target.checked;
+        renderAll();
+      });
+
+      // 空欄位置
+      el.optBlankPos.value = state.blankPos;
+      el.optBlankPos.addEventListener('change', e => {
+        state.blankPos = e.target.value;
+        generateProblems();
+        renderAll();
+      });
+
+      // 繰り上がり出題パターン
+      el.optCarryPattern.value = state.carryPattern;
+      el.optCarryPattern.addEventListener('change', e => {
+        state.carryPattern = e.target.value;
+        generateProblems();
+        renderAll();
+      });
+
+      // さくらんぼ分け方
+      el.optCherrySplit.value = state.cherrySplit;
+      el.optCherrySplit.addEventListener('change', e => {
+        state.cherrySplit = e.target.value;
+        generateProblems();
+        renderAll();
+      });
+
+      // さくらんぼガイド線
+      el.optCherryHint.checked = state.cherryHint;
+      el.optCherryHint.addEventListener('change', e => {
+        state.cherryHint = e.target.checked;
+        renderAll();
+      });
+
+      // タイトル編集
+      el.inputTitle.value = STEPS[0].defaultTitle;
+      el.inputTitle.addEventListener('input', e => {
+        state.customTitle = e.target.value;
+        renderAll();
+      });
+
+      // ヘッダーメタ表示
+      el.optShowHeaderMeta.addEventListener('change', e => {
+        state.showHeaderMeta = e.target.checked;
+        renderAll();
+      });
+
+      // プレビュー解答表示
+      el.optShowAnswers.addEventListener('change', e => {
+        state.showAnswers = e.target.checked;
+        renderAll();
+      });
+
+      // 解答用紙2ページ目追加
+      el.optPrintAnswerSheet.addEventListener('change', e => {
+        state.printAnswerSheet = e.target.checked;
+        renderAll();
+      });
+
+      // 再生成ボタン
+      const handleRegenerate = () => {
+        generateProblems();
+        renderAll();
+        showToast('あたらしい問題をつくりました！');
+      };
+      el.btnRegenerate.addEventListener('click', handleRegenerate);
+      el.btnRegenerateTop.addEventListener('click', handleRegenerate);
+
+      // 印刷ボタン
+      el.btnPrint.addEventListener('click', () => {
+        window.print();
+      });
+    }
+
+    // 初期化実行
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      generateProblems();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
